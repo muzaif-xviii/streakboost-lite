@@ -9,22 +9,39 @@ type Habit = {
 };
 
 export default function Home() {
-  const [habits, setHabits] = useState<Habit[] | null>(null);
+//   const [habits, setHabits] = useState<Habit[]>(() => {
+//   if (typeof window !== "undefined") {
+//     const saved = localStorage.getItem("habits");
+//     return saved ? JSON.parse(saved) : [];
+//   }
+//   return [];
+// });
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [newHabit, setNewHabit] = useState("");
   const [targetDays, setTargetDays] = useState(7);
-
+  
   // Load habits
   useEffect(() => {
     const saved = localStorage.getItem("habits");
-    setHabits(saved ? JSON.parse(saved) : []);
+      if (saved) {
+        setHabits(JSON.parse(saved));
+      }
+      setIsLoaded(true);
   }, []);
 
-  // Save habits
   useEffect(() => {
-    if (habits !== null) {
-      localStorage.setItem("habits", JSON.stringify(habits));
-    }
-  }, [habits]);
+  if (isLoaded) {
+    localStorage.setItem("habits", JSON.stringify(habits));
+  }
+}, [habits, isLoaded]);
+
+  // // Save habits
+  // useEffect(() => {
+  //   if (habits !== null) {
+  //     localStorage.setItem("habits", JSON.stringify(habits));
+  //   }
+  // }, [habits]);
 
   // Add habit
   function addHabit() {
@@ -93,6 +110,8 @@ export default function Home() {
 
   return days;
 }
+
+if (!isLoaded) return null;
 
   return (
     <main className="min-h-screen bg-[#0b0f1a] text-white p-6">
